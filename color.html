@@ -1,0 +1,559 @@
+<!DOCTYPE html>
+<html lang="es" class="light">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Sesión 4 - Color y Accesibilidad</title>
+    
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600&family=Merriweather:ital,wght@0,300;0,700;1,300&display=swap" rel="stylesheet">
+    
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script src="https://unpkg.com/@phosphor-icons/web"></script>
+    <script src="https://ajax.googleapis.com/ajax/libs/webfont/1.6.26/webfont.js"></script>
+
+    <script>
+        tailwind.config = {
+            darkMode: 'class',
+            theme: {
+                extend: {
+                    fontFamily: {
+                        sans: ['Inter', 'sans-serif'],
+                        serif: ['Merriweather', 'serif'],
+                    },
+                    colors: {
+                        pastel: {
+                            bg: '#fffbf0', 
+                            card: '#ffffff',
+                            primary: '#4f46e5',
+                            secondary: '#db2777', 
+                            text: '#1e293b', 
+                            accent: '#fef3c7' 
+                        },
+                        dark: {
+                            bg: '#0f172a',
+                            card: '#1e293b', 
+                            primary: '#38bdf8',
+                            secondary: '#818cf8', 
+                            text: '#f1f5f9'
+                        },
+                        eclipse: {
+                            bg: '#e5e5e5',
+                            card: '#ffffff',
+                            primary: '#171717', 
+                            secondary: '#525252', 
+                            text: '#000000'
+                        }
+                    }
+                }
+            }
+        }
+    </script>
+
+    <style>
+        body, div, p, h1, h2, h3, button, input, section, select, textarea, span {
+            transition: background-color 0.3s ease, color 0.3s ease, border-color 0.3s ease, box-shadow 0.3s ease;
+        }
+
+        .theme-eclipse { filter: grayscale(100%); }
+        
+        .no-scrollbar::-webkit-scrollbar { display: none; }
+        .no-scrollbar { -ms-overflow-style: none; scrollbar-width: none; }
+        
+        .light .card-shadow {
+            box-shadow: 0 4px 6px -1px rgba(0, 0, 0, 0.05), 0 2px 4px -1px rgba(0, 0, 0, 0.03);
+            border: 1px solid rgba(0,0,0,0.05);
+        }
+
+        input[type=range] { -webkit-appearance: none; background: transparent; }
+        input[type=range]::-webkit-slider-thumb {
+            -webkit-appearance: none; height: 16px; width: 16px; border-radius: 50%;
+            background: currentColor; margin-top: -6px; cursor: pointer;
+            box-shadow: 0 1px 3px rgba(0,0,0,0.3);
+        }
+        input[type=range]::-webkit-slider-runnable-track {
+            width: 100%; height: 4px; cursor: pointer;
+            background: rgba(128,128,128,0.3); border-radius: 2px;
+        }
+
+        .color-wheel {
+            width: 100%;
+            max-width: 250px;
+            aspect-ratio: 1/1;
+            border-radius: 50%;
+            background: conic-gradient(red, yellow, lime, aqua, blue, magenta, red);
+            margin: 0 auto;
+            border: 4px solid rgba(255,255,255,0.2);
+            box-shadow: 0 10px 15px -3px rgba(0, 0, 0, 0.1);
+        }
+
+        #customFontLoaderStyle { display: none; }
+        
+        .playground-preview {
+            transition: all 0.3s ease;
+        }
+    </style>
+</head>
+<body class="bg-pastel-bg text-pastel-text transition-colors duration-300 min-h-screen flex flex-col">
+    <style id="customFontLoaderStyle"></style>
+
+    <header class="sticky top-0 z-50 backdrop-blur-md bg-white/80 dark:bg-slate-900/90 border-b border-gray-200 dark:border-gray-700 shadow-sm transition-all">
+        <div class="container mx-auto px-4 py-3 flex justify-between items-center gap-4">
+            <div class="flex items-center gap-3 flex-1 min-w-0">
+                <div class="bg-indigo-100 dark:bg-slate-700 p-2 rounded-lg flex-shrink-0">
+                    <i class="ph-fill ph-palette text-2xl text-indigo-600 dark:text-sky-400"></i>
+                </div>
+                <div class="flex flex-col min-w-0">
+                    <h1 class="font-serif font-bold text-sm md:text-lg leading-tight truncate md:text-wrap md:leading-snug text-slate-800 dark:text-white">
+                        Sesión 4 - Color
+                    </h1>
+                    <p class="text-[10px] md:text-xs text-slate-500 dark:text-gray-400 font-medium truncate md:text-wrap leading-tight">
+                        Guía de accesibilidad visual web
+                    </p>
+                </div>
+            </div>
+
+            <div class="flex bg-gray-100 dark:bg-slate-800 rounded-full p-1 shadow-inner flex-shrink-0">
+                <button onclick="setTheme('light')" class="p-2 rounded-full hover:bg-white dark:hover:bg-slate-700 transition-all text-amber-600" title="Modo Día (Claro)">
+                    <i class="ph-fill ph-sun"></i>
+                </button>
+                <button onclick="setTheme('dark')" class="p-2 rounded-full hover:bg-white dark:hover:bg-slate-700 transition-all text-slate-400 dark:text-sky-300" title="Modo Noche">
+                    <i class="ph-fill ph-moon-stars"></i>
+                </button>
+                <button onclick="setTheme('eclipse')" class="p-2 rounded-full hover:bg-white dark:hover:bg-slate-700 transition-all text-gray-600" title="Modo Eclipse (Alto Contraste)">
+                    <i class="ph-fill ph-circle-half"></i>
+                </button>
+            </div>
+        </div>
+    </header>
+
+    <nav class="container mx-auto px-4 mt-6 overflow-x-auto no-scrollbar">
+        <div class="flex space-x-2 md:justify-center min-w-max pb-2">
+            <button onclick="switchTab('introA11y')" class="nav-btn active flex items-center gap-2 px-5 py-2.5 rounded-full text-sm font-medium transition-all bg-indigo-600 text-white shadow-md dark:bg-sky-600 dark:text-white border border-transparent">
+                <i class="ph ph-eye"></i> Accesibilidad
+            </button>
+            <button onclick="switchTab('tipografia')" class="nav-btn flex items-center gap-2 px-5 py-2.5 rounded-full text-sm font-medium transition-all hover:bg-gray-200 text-slate-600 dark:text-gray-300 dark:hover:bg-slate-800 border border-transparent">
+                <i class="ph ph-text-aa"></i> Tipografía
+            </button>
+            <button onclick="switchTab('colores')" class="nav-btn flex items-center gap-2 px-5 py-2.5 rounded-full text-sm font-medium transition-all hover:bg-gray-200 text-slate-600 dark:text-gray-300 dark:hover:bg-slate-800 border border-transparent">
+                <i class="ph ph-paint-brush"></i> Colores
+            </button>
+            <button onclick="switchTab('teoriaColor')" class="nav-btn flex items-center gap-2 px-5 py-2.5 rounded-full text-sm font-medium transition-all hover:bg-gray-200 text-slate-600 dark:text-gray-300 dark:hover:bg-slate-800 border border-transparent">
+                <i class="ph ph-rainbow"></i> Teoría
+            </button>
+        </div>
+    </nav>
+
+    <main class="container mx-auto px-4 py-8 flex-grow max-w-5xl">
+        
+        <section id="introA11y" class="tab-content block animate-fade-in">
+            <div class="bg-white dark:bg-slate-800 rounded-2xl p-6 md:p-10 card-shadow border border-transparent dark:border-slate-700">
+                <span class="inline-block px-3 py-1 mb-4 text-xs font-bold tracking-wider text-indigo-500 uppercase bg-indigo-50 rounded-full dark:bg-slate-700 dark:text-sky-300">Introducción</span>
+                <h2 class="font-serif text-3xl md:text-4xl text-slate-800 dark:text-sky-100 mb-6 leading-tight">Diseñando para todas las miradas</h2>
+                <div class="prose dark:prose-invert max-w-none text-slate-600 dark:text-gray-300 leading-relaxed text-lg">
+                    <p>
+                        La accesibilidad visual no es una capa extra; es la base de una web inclusiva. Diseñar pensando en baja visión, daltonismo o ceguera no solo cumple normas, sino que mejora la experiencia para todos.
+                    </p>
+                    
+                    <div class="grid md:grid-cols-2 gap-6 mt-10">
+                        <div class="bg-amber-50 dark:bg-slate-700/50 p-6 rounded-xl border border-amber-100 dark:border-slate-600">
+                            <h3 class="flex items-center gap-2 font-bold text-amber-800 dark:text-amber-200 mb-3 text-xl">
+                                <i class="ph-fill ph-eyeglasses"></i> Baja visión
+                            </h3>
+                            <p class="text-sm text-slate-700 dark:text-gray-300">Pérdida de agudeza que no se corrige totalmente. Requiere fuentes escalables, alto contraste y evitar diseños abigarrados.</p>
+                        </div>
+                        <div class="bg-red-50 dark:bg-slate-700/50 p-6 rounded-xl border border-red-100 dark:border-slate-600">
+                            <h3 class="flex items-center gap-2 font-bold text-red-800 dark:text-red-200 mb-3 text-xl">
+                                <i class="ph-fill ph-eye-slash"></i> Daltonismo
+                            </h3>
+                            <p class="text-sm text-slate-700 dark:text-gray-300">Dificultad para distinguir colores (rojo/verde es lo más común). <strong>Nunca uses solo el color</strong> para transmitir información (usa iconos o etiquetas).</p>
+                        </div>
+                        <div class="bg-blue-50 dark:bg-slate-700/50 p-6 rounded-xl border border-blue-100 dark:border-slate-600">
+                            <h3 class="flex items-center gap-2 font-bold text-blue-800 dark:text-blue-200 mb-3 text-xl">
+                                <i class="ph-fill ph-book-open"></i> Dislexia
+                            </h3>
+                            <p class="text-sm text-slate-700 dark:text-gray-300">Dificultad en la lectura. Se beneficia de fuentes sans-serif claras, espaciado generoso y alineación a la izquierda (no justificada).</p>
+                        </div>
+                        <div class="bg-purple-50 dark:bg-slate-700/50 p-6 rounded-xl border border-purple-100 dark:border-slate-600">
+                            <h3 class="flex items-center gap-2 font-bold text-purple-800 dark:text-purple-200 mb-3 text-xl">
+                                <i class="ph-fill ph-cursor-click"></i> Ceguera
+                            </h3>
+                            <p class="text-sm text-slate-700 dark:text-gray-300">Uso de lectores de pantalla. Es vital la semántica HTML correcta (h1, h2, botones reales) y textos alternativos en imágenes.</p>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <section id="tipografia" class="tab-content hidden">
+            <div class="bg-white dark:bg-slate-800 rounded-2xl p-6 md:p-8 card-shadow border border-transparent dark:border-slate-700">
+                <h2 class="font-serif text-2xl text-slate-800 dark:text-sky-400 mb-6">Laboratorio de tipografía</h2>
+                <div class="grid lg:grid-cols-2 gap-8">
+                    <div class="space-y-6">
+                        <div class="bg-gray-50 dark:bg-slate-900/50 p-5 rounded-xl border border-gray-200 dark:border-slate-600">
+                            <label class="block text-sm font-bold text-slate-700 dark:text-gray-300 mb-2">Fuente</label>
+                            <select id="fontFamilySelector" class="w-full p-2.5 rounded-lg bg-white dark:bg-slate-800 border border-gray-200 dark:border-slate-600 text-slate-700 dark:text-white outline-none focus:ring-2 focus:ring-indigo-500"></select>
+                            
+                            <div class="mt-4">
+                                <label class="block text-xs font-bold uppercase text-slate-400 mb-1">Cargar fuente local (.ttf, .woff)</label>
+                                <input type="file" id="localFontFile" accept=".ttf,.otf,.woff,.woff2" class="w-full text-sm text-slate-500 file:mr-4 file:py-2 file:px-4 file:rounded-full file:border-0 file:text-sm file:font-semibold file:bg-indigo-50 file:text-indigo-700 hover:file:bg-indigo-100 dark:file:bg-slate-700 dark:file:text-sky-300">
+                                <p id="localFontStatus" class="text-xs text-green-600 mt-1 h-4"></p>
+                            </div>
+                        </div>
+
+                        <div>
+                            <label class="flex justify-between text-sm font-bold text-slate-700 dark:text-gray-300 mb-2">
+                                Tamaño <span class="text-indigo-600 dark:text-sky-400" id="fontSizeValue">16px</span>
+                            </label>
+                            <input type="range" id="fontSizeSlider" min="12" max="64" value="16" class="w-full text-indigo-600">
+                        </div>
+
+                        <div>
+                            <label class="flex justify-between text-sm font-bold text-slate-700 dark:text-gray-300 mb-2">
+                                Interlineado <span class="text-indigo-600 dark:text-sky-400" id="lineHeightValue">1.6</span>
+                            </label>
+                            <input type="range" id="lineHeightSlider" min="1" max="3" step="0.1" value="1.6" class="w-full text-indigo-600">
+                        </div>
+                    </div>
+
+                    <div id="typographyPlaygroundArea" class="playground-preview p-6 rounded-xl border-2 border-dashed border-gray-300 dark:border-slate-600 bg-white dark:bg-slate-900 text-slate-800 dark:text-gray-200 overflow-hidden">
+                        <h4 class="font-bold text-2xl mb-4">El rápido murciélago hindú</h4>
+                        <p class="mb-4">
+                            En un lugar de la Mancha, de cuyo nombre no quiero acordarme, no ha mucho tiempo que vivía un hidalgo de los de lanza en astillero, adarga antigua, rocín flaco y galgo corredor.
+                        </p>
+                        <p class="mb-6">
+                            <strong>Prueba de negrita.</strong> <em>Prueba de cursiva.</em> <span class="underline">Subrayado.</span> Números: 0123456789.
+                        </p>
+                        <div class="flex gap-2">
+                            <button class="px-4 py-2 bg-indigo-600 text-white rounded">Botón primario</button>
+                            <button class="px-4 py-2 border border-gray-300 dark:border-gray-600 rounded">Secundario</button>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <section id="colores" class="tab-content hidden">
+            <div class="bg-white dark:bg-slate-800 rounded-2xl p-6 md:p-8 card-shadow border border-transparent dark:border-slate-700">
+                <h2 class="font-serif text-2xl text-slate-800 dark:text-sky-400 mb-6">Laboratorio de contraste y color</h2>
+                
+                <div class="grid lg:grid-cols-12 gap-8">
+                    <div class="lg:col-span-4 space-y-6">
+                        <div class="bg-gray-50 dark:bg-slate-900/50 p-5 rounded-xl border border-gray-200 dark:border-slate-600">
+                            <h3 class="font-bold text-slate-700 dark:text-white mb-4">Configurar paleta</h3>
+                            <div class="space-y-4">
+                                <div>
+                                    <label class="text-xs font-bold uppercase text-slate-400">Fondo</label>
+                                    <div class="flex gap-2">
+                                        <input type="color" id="bgColorPicker" value="#ffffff" class="h-10 w-16 rounded cursor-pointer border-0 p-0">
+                                        <input type="text" id="bgColorText" value="#ffffff" class="flex-1 p-2 text-sm rounded border border-gray-300 dark:border-slate-600 bg-white dark:bg-slate-800 uppercase" maxlength="7">
+                                    </div>
+                                </div>
+                                <div>
+                                    <label class="text-xs font-bold uppercase text-slate-400">Texto principal</label>
+                                    <div class="flex gap-2">
+                                        <input type="color" id="textColorPicker" value="#1e293b" class="h-10 w-16 rounded cursor-pointer border-0 p-0">
+                                        <input type="text" id="textColorText" value="#1e293b" class="flex-1 p-2 text-sm rounded border border-gray-300 dark:border-slate-600 bg-white dark:bg-slate-800 uppercase" maxlength="7">
+                                    </div>
+                                </div>
+                                <div>
+                                    <label class="text-xs font-bold uppercase text-slate-400">Color de acento (Botones/Links)</label>
+                                    <div class="flex gap-2">
+                                        <input type="color" id="accentColorPicker" value="#4f46e5" class="h-10 w-16 rounded cursor-pointer border-0 p-0">
+                                        <input type="text" id="accentColorText" value="#4f46e5" class="flex-1 p-2 text-sm rounded border border-gray-300 dark:border-slate-600 bg-white dark:bg-slate-800 uppercase" maxlength="7">
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+
+                        <div>
+                            <h3 class="font-bold text-slate-700 dark:text-white mb-2">Presets accesibles</h3>
+                            <div class="grid grid-cols-2 gap-2">
+                                <button onclick="applyPalette('bw')" class="p-2 text-xs font-bold border border-gray-200 dark:border-slate-600 rounded hover:bg-gray-100 dark:hover:bg-slate-700 text-left">Alto contraste (B/N)</button>
+                                <button onclick="applyPalette('yb')" class="p-2 text-xs font-bold border border-gray-200 dark:border-slate-600 rounded hover:bg-gray-100 dark:hover:bg-slate-700 text-left">Amarillo / Negro</button>
+                                <button onclick="applyPalette('navy')" class="p-2 text-xs font-bold border border-gray-200 dark:border-slate-600 rounded hover:bg-gray-100 dark:hover:bg-slate-700 text-left">Azul marino / Crema</button>
+                                <button onclick="applyPalette('dark')" class="p-2 text-xs font-bold border border-gray-200 dark:border-slate-600 rounded hover:bg-gray-100 dark:hover:bg-slate-700 text-left">Modo oscuro suave</button>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="lg:col-span-8">
+                        <div id="colorPreviewBox" class="h-full p-8 rounded-xl shadow-lg transition-colors duration-300 flex flex-col justify-center border border-gray-200 dark:border-slate-700 relative overflow-hidden">
+                            <div class="absolute top-4 right-4 text-xs font-mono opacity-50">Vista previa UI</div>
+                            
+                            <h2 class="text-3xl font-bold mb-4 font-serif">Título de ejemplo</h2>
+                            <p class="mb-6 text-lg leading-relaxed opacity-90">
+                                Este es un texto de párrafo para comprobar la legibilidad. Asegúrate de que el contraste entre el fondo y el texto sea suficiente. <a href="#" class="underline font-bold decoration-2">Esto es un enlace</a>.
+                            </p>
+                            
+                            <div class="flex flex-wrap gap-4 mb-8">
+                                <button class="px-6 py-3 rounded-lg font-bold shadow-md transition-transform active:scale-95 btn-primary-preview">
+                                    Acción principal
+                                </button>
+                                <button class="px-6 py-3 rounded-lg font-bold border-2 btn-secondary-preview bg-transparent">
+                                    Cancelar
+                                </button>
+                            </div>
+
+                            <div class="p-4 rounded-lg bg-black/5 border-l-4 border-current">
+                                <p class="text-sm font-bold">Nota de estado o alerta</p>
+                                <p class="text-sm opacity-80">El color también comunica estados, pero no debe ser la única señal.</p>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <section id="teoriaColor" class="tab-content hidden">
+            <div class="bg-white dark:bg-slate-800 rounded-2xl p-8 card-shadow border border-transparent dark:border-slate-700">
+                <h2 class="font-serif text-2xl text-slate-800 dark:text-sky-400 mb-6">Teoría del color básica</h2>
+                <div class="grid md:grid-cols-2 gap-12 items-center">
+                    <div>
+                        <div class="color-wheel relative">
+                            <div class="absolute inset-0 flex items-center justify-center pointer-events-none">
+                                <div class="bg-white dark:bg-slate-800 rounded-full w-1/3 h-1/3 shadow-inner"></div>
+                            </div>
+                        </div>
+                        <p class="text-center text-xs text-slate-500 mt-4">Círculo cromático tradicional</p>
+                    </div>
+                    <div class="space-y-6">
+                        <div>
+                            <h3 class="font-bold text-lg text-slate-700 dark:text-white mb-2">Armonías de color</h3>
+                            <ul class="space-y-3">
+                                <li class="bg-gray-50 dark:bg-slate-700/50 p-3 rounded-lg border border-gray-100 dark:border-slate-600">
+                                    <span class="block text-sm font-bold mb-1">Monocromática</span>
+                                    <div class="flex gap-1 h-6 rounded overflow-hidden">
+                                        <div class="flex-1 bg-blue-900"></div>
+                                        <div class="flex-1 bg-blue-700"></div>
+                                        <div class="flex-1 bg-blue-500"></div>
+                                        <div class="flex-1 bg-blue-300"></div>
+                                    </div>
+                                    <span class="text-xs text-slate-500">Variaciones de luminosidad de un mismo tono. Segura y limpia.</span>
+                                </li>
+                                <li class="bg-gray-50 dark:bg-slate-700/50 p-3 rounded-lg border border-gray-100 dark:border-slate-600">
+                                    <span class="block text-sm font-bold mb-1">Análoga</span>
+                                    <div class="flex gap-1 h-6 rounded overflow-hidden">
+                                        <div class="flex-1 bg-green-500"></div>
+                                        <div class="flex-1 bg-teal-500"></div>
+                                        <div class="flex-1 bg-blue-500"></div>
+                                    </div>
+                                    <span class="text-xs text-slate-500">Colores vecinos en la rueda. Armoniosa y natural.</span>
+                                </li>
+                                <li class="bg-gray-50 dark:bg-slate-700/50 p-3 rounded-lg border border-gray-100 dark:border-slate-600">
+                                    <span class="block text-sm font-bold mb-1">Complementaria</span>
+                                    <div class="flex gap-1 h-6 rounded overflow-hidden">
+                                        <div class="flex-1 bg-blue-600"></div>
+                                        <div class="flex-1 bg-orange-500"></div>
+                                    </div>
+                                    <span class="text-xs text-slate-500">Opuestos en la rueda. Alto contraste vibrante. Usar con precaución en texto.</span>
+                                </li>
+                            </ul>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </section>
+        <footer class="text-center text-xs text-slate-400 dark:text-slate-600 border-t border-gray-200 dark:border-gray-800 pt-6 mt-8">
+            <p>Creado por Clea - Sara Ignacio</p>
+            <p class="mt-2 mb-6">&copy; 2026 Oficina de Software Libre de la UCM</p>
+        </footer>
+    </main>
+
+    <script>
+        function setTheme(themeName) {
+            const html = document.documentElement;
+            const body = document.body;
+            
+            html.classList.remove('dark', 'theme-eclipse');
+            body.className = "transition-colors duration-300 min-h-screen flex flex-col";
+            
+            if (themeName === 'dark') {
+                html.classList.add('dark');
+                body.classList.add('bg-dark-bg', 'text-dark-text');
+            } else if (themeName === 'eclipse') {
+                html.classList.add('theme-eclipse'); 
+                body.classList.add('bg-eclipse-bg', 'text-eclipse-text');
+            } else {
+                body.classList.add('bg-pastel-bg', 'text-pastel-text');
+                html.classList.add('light'); 
+            }
+        }
+        
+        function switchTab(tabId) {
+            document.querySelectorAll('.tab-content').forEach(el => el.classList.add('hidden'));
+            document.getElementById(tabId).classList.remove('hidden');
+            
+            document.querySelectorAll('.nav-btn').forEach(btn => {
+                btn.classList.remove('bg-indigo-600', 'text-white', 'shadow-md', 'dark:bg-sky-600');
+                btn.classList.add('text-slate-600', 'hover:bg-gray-200', 'dark:text-gray-300');
+            });
+            
+            const activeBtn = document.querySelector(`button[onclick="switchTab('${tabId}')"]`);
+            activeBtn.classList.remove('text-slate-600', 'hover:bg-gray-200', 'dark:text-gray-300');
+            activeBtn.classList.add('bg-indigo-600', 'text-white', 'shadow-md', 'dark:bg-sky-600');
+        }
+
+        const fontFamilySelector = document.getElementById('fontFamilySelector');
+        const localFontFileInput = document.getElementById('localFontFile');
+        const localFontStatus = document.getElementById('localFontStatus');
+        const fontSizeSlider = document.getElementById('fontSizeSlider');
+        const fontSizeValue = document.getElementById('fontSizeValue');
+        const lineHeightSlider = document.getElementById('lineHeightSlider');
+        const lineHeightValue = document.getElementById('lineHeightValue');
+        const typographyPlaygroundArea = document.getElementById('typographyPlaygroundArea');
+        const customFontLoaderStyle = document.getElementById('customFontLoaderStyle');
+
+        const googleFonts = [
+            "Inter", "Merriweather", "Roboto", "Open Sans", "Lato", "Montserrat", "Noto Sans", 
+            "Poppins", "Raleway", "Ubuntu", "Playfair Display", "Oswald", "Quicksand"
+        ];
+
+        googleFonts.forEach(font => {
+            const option = document.createElement('option');
+            option.value = font;
+            option.textContent = font;
+            fontFamilySelector.appendChild(option);
+        });
+        
+        WebFont.load({
+            google: { families: googleFonts }
+        });
+        
+        let loadedLocalFontName = null;
+
+        localFontFileInput.addEventListener('change', function(event) {
+            const file = event.target.files[0];
+            if (file) {
+                const reader = new FileReader();
+                reader.onload = function(e) {
+                    const fontDataUrl = e.target.result;
+                    const fontName = "FuenteLocalCargada"; 
+                    
+                    if (loadedLocalFontName) {
+                        const oldOption = fontFamilySelector.querySelector(`option[value="${loadedLocalFontName}"]`);
+                        if (oldOption) oldOption.remove();
+                    }
+                    customFontLoaderStyle.innerHTML = ''; 
+
+                    let format = 'truetype'; 
+                    if (file.name.endsWith('.otf')) format = 'opentype';
+                    else if (file.name.endsWith('.woff')) format = 'woff';
+                    else if (file.name.endsWith('.woff2')) format = 'woff2';
+
+                    const newFontFaceRule = `@font-face { font-family: '${fontName}'; src: url('${fontDataUrl}') format('${format}'); }`;
+                    customFontLoaderStyle.appendChild(document.createTextNode(newFontFaceRule));
+                    
+                    const option = document.createElement('option');
+                    option.value = fontName;
+                    option.textContent = `Local: ${file.name.substring(0,15)}...`;
+                    option.selected = true;
+                    fontFamilySelector.insertBefore(option, fontFamilySelector.firstChild);
+                    
+                    loadedLocalFontName = fontName;
+                    localFontStatus.textContent = `Cargada: ${file.name}`;
+                    updateTypography(); 
+                };
+                reader.onerror = function() {
+                    localFontStatus.textContent = "Error al cargar.";
+                    localFontStatus.classList.add('text-red-500');
+                }
+                reader.readAsDataURL(file);
+            }
+        });
+
+        function updateTypography() {
+            const selectedFont = fontFamilySelector.value;
+            const selectedSize = fontSizeSlider.value + 'px';
+            const selectedLineHeight = lineHeightSlider.value;
+
+            typographyPlaygroundArea.style.fontFamily = `'${selectedFont}', sans-serif`;
+            typographyPlaygroundArea.style.fontSize = selectedSize;
+            typographyPlaygroundArea.style.lineHeight = selectedLineHeight;
+            
+            fontSizeValue.textContent = selectedSize;
+            lineHeightValue.textContent = selectedLineHeight;
+        }
+
+        fontFamilySelector.addEventListener('change', updateTypography);
+        fontSizeSlider.addEventListener('input', updateTypography);
+        lineHeightSlider.addEventListener('input', updateTypography);
+
+        const bgColorPicker = document.getElementById('bgColorPicker');
+        const bgColorText = document.getElementById('bgColorText');
+        const textColorPicker = document.getElementById('textColorPicker');
+        const textColorText = document.getElementById('textColorText');
+        const accentColorPicker = document.getElementById('accentColorPicker');
+        const accentColorText = document.getElementById('accentColorText');
+        const previewBox = document.getElementById('colorPreviewBox');
+
+        function updateColorPreview() {
+            const bg = bgColorPicker.value;
+            const text = textColorPicker.value;
+            const accent = accentColorPicker.value;
+
+            bgColorText.value = bg;
+            textColorText.value = text;
+            accentColorText.value = accent;
+
+            previewBox.style.backgroundColor = bg;
+            previewBox.style.color = text;
+            
+            const btnPrimary = previewBox.querySelector('.btn-primary-preview');
+            const btnSecondary = previewBox.querySelector('.btn-secondary-preview');
+            const link = previewBox.querySelector('a');
+            const note = previewBox.querySelector('.bg-black\\/5'); // Selects the note box
+
+            btnPrimary.style.backgroundColor = accent;
+            // Contrast calc for button text (simple)
+            const r = parseInt(accent.substr(1,2),16);
+            const g = parseInt(accent.substr(3,2),16);
+            const b = parseInt(accent.substr(5,2),16);
+            const yiq = ((r*299)+(g*587)+(b*114))/1000;
+            btnPrimary.style.color = (yiq >= 128) ? '#000000' : '#ffffff';
+
+            btnSecondary.style.borderColor = text;
+            btnSecondary.style.color = text;
+            
+            link.style.color = accent;
+            note.style.borderColor = accent;
+        }
+
+        function syncInputs(picker, text) {
+            picker.addEventListener('input', () => {
+                text.value = picker.value;
+                updateColorPreview();
+            });
+            text.addEventListener('input', () => {
+                if(/^#[0-9A-F]{6}$/i.test(text.value)) {
+                    picker.value = text.value;
+                    updateColorPreview();
+                }
+            });
+        }
+
+        syncInputs(bgColorPicker, bgColorText);
+        syncInputs(textColorPicker, textColorText);
+        syncInputs(accentColorPicker, accentColorText);
+
+        function applyPalette(type) {
+            let bg, text, accent;
+            switch(type) {
+                case 'bw': bg='#ffffff'; text='#000000'; accent='#000000'; break;
+                case 'yb': bg='#000000'; text='#ffff00'; accent='#ffff00'; break;
+                case 'navy': bg='#fffbf0'; text='#1e3a8a'; accent='#d97706'; break;
+                case 'dark': bg='#1f2937'; text='#f3f4f6'; accent='#38bdf8'; break;
+            }
+            bgColorPicker.value = bg;
+            textColorPicker.value = text;
+            accentColorPicker.value = accent;
+            updateColorPreview();
+        }
+
+        setTheme('light');
+        updateTypography();
+        updateColorPreview();
+    </script>
+</body>
+</html>

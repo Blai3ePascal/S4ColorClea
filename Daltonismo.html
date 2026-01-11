@@ -1,0 +1,444 @@
+<!DOCTYPE html>
+<html lang="es" class="light">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Sesión 4 - Daltonismo</title>
+    
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600&family=Merriweather:ital,wght@0,300;0,700;1,300&display=swap" rel="stylesheet">
+    
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script src="https://unpkg.com/@phosphor-icons/web"></script>
+
+    <script>
+        tailwind.config = {
+            darkMode: 'class',
+            theme: {
+                extend: {
+                    fontFamily: {
+                        sans: ['Inter', 'sans-serif'],
+                        serif: ['Merriweather', 'serif'],
+                    },
+                    colors: {
+                        pastel: {
+                            bg: '#fffbf0', 
+                            card: '#ffffff',
+                            primary: '#4f46e5',
+                            secondary: '#db2777', 
+                            text: '#1e293b', 
+                            accent: '#fef3c7' 
+                        },
+                        dark: {
+                            bg: '#0f172a',
+                            card: '#1e293b', 
+                            primary: '#38bdf8',
+                            secondary: '#818cf8', 
+                            text: '#f1f5f9'
+                        },
+                        eclipse: {
+                            bg: '#e5e5e5',
+                            card: '#ffffff',
+                            primary: '#171717', 
+                            secondary: '#525252', 
+                            text: '#000000'
+                        }
+                    }
+                }
+            }
+        }
+    </script>
+
+    <style>
+        body, div, p, h1, h2, h3, button, input, section, select, textarea, span, figure, figcaption {
+            transition: background-color 0.3s ease, color 0.3s ease, border-color 0.3s ease, box-shadow 0.3s ease;
+        }
+
+        .theme-eclipse { filter: grayscale(100%); }
+        
+        .no-scrollbar::-webkit-scrollbar { display: none; }
+        .no-scrollbar { -ms-overflow-style: none; scrollbar-width: none; }
+        
+        .light .card-shadow {
+            box-shadow: 0 4px 6px -1px rgba(0, 0, 0, 0.05), 0 2px 4px -1px rgba(0, 0, 0, 0.03);
+            border: 1px solid rgba(0,0,0,0.05);
+        }
+
+        .filtered-image {
+            width: 100%;
+            height: auto;
+            border-radius: 0.5rem;
+            transition: transform 0.3s ease;
+            cursor: zoom-in;
+        }
+        
+        .filter-protanopia { filter: url(#protanopia-filter); }
+        .filter-deuteranopia { filter: url(#deuteranopia-filter); }
+        .filter-tritanopia { filter: url(#tritanopia-filter); }
+        .filter-achromatopsia { filter: url(#achromatopsia-filter); }
+
+        #drop-zone.dragover {
+            border-color: #4f46e5;
+            background-color: rgba(79, 70, 229, 0.05);
+            transform: scale(1.01);
+        }
+
+        .modal-open { overflow: hidden; }
+        #imageModal { transition: opacity 0.3s ease; }
+        #imageModal.hidden { opacity: 0; pointer-events: none; }
+        #imageModal:not(.hidden) { opacity: 1; pointer-events: auto; }
+    </style>
+</head>
+<body class="bg-pastel-bg text-pastel-text transition-colors duration-300 min-h-screen flex flex-col">
+
+    <svg width="0" height="0" style="position:absolute; visibility: hidden;">
+        <defs>
+            <filter id="protanopia-filter">
+                <feColorMatrix type="matrix" values="0.567, 0.433, 0, 0, 0 0.558, 0.442, 0, 0, 0 0, 0.242, 0.758, 0, 0 0, 0, 0, 1, 0"/>
+            </filter>
+            <filter id="deuteranopia-filter">
+                <feColorMatrix type="matrix" values="0.625, 0.375, 0, 0, 0 0.7, 0.3, 0, 0, 0 0, 0.3, 0.7, 0, 0 0, 0, 0, 1, 0"/>
+            </filter>
+            <filter id="tritanopia-filter">
+                <feColorMatrix type="matrix" values="0.95, 0.05, 0, 0, 0 0, 0.433, 0.567, 0, 0 0, 0.475, 0.525, 0, 0 0, 0, 0, 1, 0"/>
+            </filter>
+            <filter id="achromatopsia-filter">
+                <feColorMatrix type="saturate" values="0"/>
+            </filter>
+        </defs>
+    </svg>
+
+    <header class="sticky top-0 z-50 backdrop-blur-md bg-white/80 dark:bg-slate-900/90 border-b border-gray-200 dark:border-gray-700 shadow-sm transition-all">
+        <div class="container mx-auto px-4 py-3 flex justify-between items-center gap-4">
+            <div class="flex items-center gap-3 flex-1 min-w-0">
+                <div class="bg-indigo-100 dark:bg-slate-700 p-2 rounded-lg flex-shrink-0">
+                    <i class="ph-fill ph-eye text-2xl text-indigo-600 dark:text-sky-400"></i>
+                </div>
+                <div class="flex flex-col min-w-0">
+                    <h1 class="font-serif font-bold text-sm md:text-lg leading-tight truncate md:text-wrap md:leading-snug text-slate-800 dark:text-white">
+                        Sesión 4 - Daltonismo
+                    </h1>
+                    <p class="text-[10px] md:text-xs text-slate-500 dark:text-gray-400 font-medium truncate md:text-wrap leading-tight">
+                        Simulador de percepción cromática
+                    </p>
+                </div>
+            </div>
+
+            <div class="flex bg-gray-100 dark:bg-slate-800 rounded-full p-1 shadow-inner flex-shrink-0">
+                <button onclick="setTheme('light')" class="p-2 rounded-full hover:bg-white dark:hover:bg-slate-700 transition-all text-amber-600" title="Modo Día (Claro)">
+                    <i class="ph-fill ph-sun"></i>
+                </button>
+                <button onclick="setTheme('dark')" class="p-2 rounded-full hover:bg-white dark:hover:bg-slate-700 transition-all text-slate-400 dark:text-sky-300" title="Modo Noche">
+                    <i class="ph-fill ph-moon-stars"></i>
+                </button>
+                <button onclick="setTheme('eclipse')" class="p-2 rounded-full hover:bg-white dark:hover:bg-slate-700 transition-all text-gray-600" title="Modo Eclipse (Alto Contraste)">
+                    <i class="ph-fill ph-circle-half"></i>
+                </button>
+            </div>
+        </div>
+    </header>
+
+    <nav class="container mx-auto px-4 mt-6 overflow-x-auto no-scrollbar">
+        <div class="flex space-x-2 md:justify-center min-w-max pb-2">
+            <button onclick="switchTab('intro')" class="nav-btn active flex items-center gap-2 px-5 py-2.5 rounded-full text-sm font-medium transition-all bg-indigo-600 text-white shadow-md dark:bg-sky-600 dark:text-white border border-transparent">
+                <i class="ph ph-info"></i> ¿Qué es?
+            </button>
+            <button onclick="switchTab('simulador')" class="nav-btn flex items-center gap-2 px-5 py-2.5 rounded-full text-sm font-medium transition-all hover:bg-gray-200 text-slate-600 dark:text-gray-300 dark:hover:bg-slate-800 border border-transparent">
+                <i class="ph ph-sliders-horizontal"></i> Simulador
+            </button>
+        </div>
+    </nav>
+
+    <main class="container mx-auto px-4 py-8 flex-grow max-w-6xl">
+        
+        <section id="intro" class="tab-content block animate-fade-in">
+            <div class="bg-white dark:bg-slate-800 rounded-2xl p-6 md:p-10 card-shadow border border-transparent dark:border-slate-700">
+                <span class="inline-block px-3 py-1 mb-4 text-xs font-bold tracking-wider text-indigo-500 uppercase bg-indigo-50 rounded-full dark:bg-slate-700 dark:text-sky-300">Teoría</span>
+                <h2 class="font-serif text-3xl md:text-4xl text-slate-800 dark:text-sky-100 mb-6 leading-tight">Entendiendo la diversidad visual</h2>
+                <div class="prose dark:prose-invert max-w-none text-slate-600 dark:text-gray-300 leading-relaxed text-lg">
+                    <p>
+                        El daltonismo, o deficiencia en la visión del color, afecta a aproximadamente 1 de cada 12 hombres y 1 de cada 200 mujeres en el mundo. No se trata simplemente de "ver en blanco y negro", sino de una percepción alterada donde ciertos colores se confunden o pierden intensidad.
+                    </p>
+                    
+                    <div class="grid md:grid-cols-2 gap-6 mt-10">
+                        <div class="bg-red-50 dark:bg-slate-700/50 p-6 rounded-xl border border-red-100 dark:border-slate-600">
+                            <h3 class="flex items-center gap-2 font-bold text-red-800 dark:text-red-200 mb-3 text-xl">
+                                <i class="ph-fill ph-eye-slash"></i> Protanopia
+                            </h3>
+                            <p class="text-sm text-slate-700 dark:text-gray-300">Ausencia de fotorreceptores sensibles al color <strong>rojo</strong>. El rojo parece oscuro o beige, y se confunde fácilmente con el verde. Es crítico evitar combinaciones rojo/verde para alertas importantes.</p>
+                        </div>
+                        <div class="bg-green-50 dark:bg-slate-700/50 p-6 rounded-xl border border-green-100 dark:border-slate-600">
+                            <h3 class="flex items-center gap-2 font-bold text-green-800 dark:text-green-200 mb-3 text-xl">
+                                <i class="ph-fill ph-eye-slash"></i> Deuteranopia
+                            </h3>
+                            <p class="text-sm text-slate-700 dark:text-gray-300">Ausencia de receptores para el <strong>verde</strong>. Es la forma más común. El verde tiende a verse grisáceo o amarillento. Afecta drásticamente la percepción de la naturaleza y gráficos de datos.</p>
+                        </div>
+                        <div class="bg-blue-50 dark:bg-slate-700/50 p-6 rounded-xl border border-blue-100 dark:border-slate-600">
+                            <h3 class="flex items-center gap-2 font-bold text-blue-800 dark:text-blue-200 mb-3 text-xl">
+                                <i class="ph-fill ph-eye-slash"></i> Tritanopia
+                            </h3>
+                            <p class="text-sm text-slate-700 dark:text-gray-300">Deficiencia en el color <strong>azul</strong>. Es muy rara. El azul se confunde con el verde azulado, y el amarillo puede parecer violeta o gris claro.</p>
+                        </div>
+                        <div class="bg-gray-50 dark:bg-slate-700/50 p-6 rounded-xl border border-gray-100 dark:border-slate-600">
+                            <h3 class="flex items-center gap-2 font-bold text-gray-800 dark:text-gray-200 mb-3 text-xl">
+                                <i class="ph-fill ph-eye"></i> Acromatopsia
+                            </h3>
+                            <p class="text-sm text-slate-700 dark:text-gray-300">Visión monocromática total. Solo se perciben escalas de grises. Es extremadamente infrecuente y suele ir acompañada de alta sensibilidad a la luz.</p>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <section id="simulador" class="tab-content hidden">
+            <div class="bg-white dark:bg-slate-800 rounded-2xl p-6 md:p-8 card-shadow border border-transparent dark:border-slate-700">
+                <h2 class="font-serif text-2xl text-slate-800 dark:text-sky-400 mb-6">Laboratorio de simulación</h2>
+                
+                <div class="mb-8">
+                    <div id="drop-zone" class="relative border-2 border-dashed border-gray-300 dark:border-slate-600 rounded-xl p-10 text-center transition-all hover:border-indigo-500 hover:bg-gray-50 dark:hover:bg-slate-900 cursor-pointer group">
+                        <input type="file" id="fileInput" accept="image/*" class="absolute inset-0 w-full h-full opacity-0 cursor-pointer z-10">
+                        <div class="flex flex-col items-center justify-center space-y-4 pointer-events-none">
+                            <div class="p-4 bg-indigo-50 dark:bg-slate-700 rounded-full group-hover:scale-110 transition-transform">
+                                <i class="ph-bold ph-upload-simple text-3xl text-indigo-600 dark:text-sky-400"></i>
+                            </div>
+                            <div>
+                                <p class="text-lg font-bold text-slate-700 dark:text-white">Arrastra una imagen o haz clic para subir</p>
+                                <p class="text-sm text-slate-500 dark:text-gray-400">Soporta JPG, PNG, WEBP</p>
+                            </div>
+                        </div>
+                    </div>
+                    <p id="fileError" class="text-red-500 text-sm mt-2 text-center hidden"></p>
+                </div>
+
+                <div class="mb-8">
+                    <h3 class="text-sm font-bold uppercase tracking-wider text-slate-400 mb-3">Imágenes de prueba</h3>
+                    <div class="flex gap-4 overflow-x-auto pb-2 no-scrollbar">
+                        <button onclick="loadDemoImage('https://images.unsplash.com/photo-1472214103451-9374bd1c798e?w=600&q=80')" class="flex-shrink-0 relative group rounded-lg overflow-hidden w-32 h-20 border border-gray-200 dark:border-slate-600">
+                            <img src="https://images.unsplash.com/photo-1472214103451-9374bd1c798e?w=600&q=80" class="w-full h-full object-cover transition-transform group-hover:scale-110" alt="Naturaleza">
+                            <div class="absolute inset-0 bg-black/30 flex items-center justify-center opacity-0 group-hover:opacity-100 transition-opacity">
+                                <span class="text-white text-xs font-bold">Naturaleza</span>
+                            </div>
+                        </button>
+                        <button onclick="loadDemoImage('https://images.unsplash.com/photo-1610832958506-aa56368176cf?w=600&q=80')" class="flex-shrink-0 relative group rounded-lg overflow-hidden w-32 h-20 border border-gray-200 dark:border-slate-600">
+                            <img src="https://images.unsplash.com/photo-1610832958506-aa56368176cf?w=600&q=80" class="w-full h-full object-cover transition-transform group-hover:scale-110" alt="Frutas">
+                            <div class="absolute inset-0 bg-black/30 flex items-center justify-center opacity-0 group-hover:opacity-100 transition-opacity">
+                                <span class="text-white text-xs font-bold">Frutas</span>
+                            </div>
+                        </button>
+                        <button onclick="loadDemoImage('https://upload.wikimedia.org/wikipedia/commons/4/4b/Ishihara_1.PNG')" class="flex-shrink-0 relative group rounded-lg overflow-hidden w-32 h-20 border border-gray-200 dark:border-slate-600 bg-white">
+                            <img src="https://upload.wikimedia.org/wikipedia/commons/4/4b/Ishihara_1.PNG" class="w-full h-full object-contain p-1 transition-transform group-hover:scale-110" alt="Test Ishihara">
+                            <div class="absolute inset-0 bg-black/30 flex items-center justify-center opacity-0 group-hover:opacity-100 transition-opacity">
+                                <span class="text-white text-xs font-bold">Test Ishihara</span>
+                            </div>
+                        </button>
+                        <button onclick="loadDemoImage('https://images.unsplash.com/photo-1551288049-bebda4e38f71?w=600&q=80')" class="flex-shrink-0 relative group rounded-lg overflow-hidden w-32 h-20 border border-gray-200 dark:border-slate-600">
+                            <img src="https://images.unsplash.com/photo-1551288049-bebda4e38f71?w=600&q=80" class="w-full h-full object-cover transition-transform group-hover:scale-110" alt="Gráfico">
+                            <div class="absolute inset-0 bg-black/30 flex items-center justify-center opacity-0 group-hover:opacity-100 transition-opacity">
+                                <span class="text-white text-xs font-bold">Gráfico</span>
+                            </div>
+                        </button>
+                    </div>
+                </div>
+
+                <div id="resultsContainer" class="hidden space-y-12">
+                    
+                    <div class="text-center">
+                        <h3 class="text-lg font-bold text-slate-700 dark:text-white mb-4">Imagen Original</h3>
+                        <div class="inline-block p-2 bg-white dark:bg-slate-900 rounded-xl shadow-sm border border-gray-200 dark:border-slate-700 cursor-zoom-in" onclick="openModal(this.querySelector('img'), 'Original')">
+                            <img id="originalPreview" src="" alt="Vista previa original" class="max-h-64 md:max-h-80 rounded-lg object-contain mx-auto">
+                        </div>
+                    </div>
+
+                    <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-6">
+                        <div class="flex flex-col cursor-zoom-in group" onclick="openModal(this.querySelector('img'), 'Protanopia', 'filter-protanopia')">
+                            <div class="bg-white dark:bg-slate-900 rounded-xl overflow-hidden shadow-sm border border-gray-200 dark:border-slate-700 flex-grow transition-transform group-hover:scale-[1.02]">
+                                <img id="imgProtanopia" src="" alt="Simulación Protanopia" class="w-full h-48 object-cover filter-protanopia">
+                                <div class="p-4">
+                                    <h4 class="font-bold text-red-600 dark:text-red-400 mb-1">Protanopia</h4>
+                                    <p class="text-xs text-slate-500 dark:text-gray-400">Sin receptores rojos. Rojos oscuros.</p>
+                                </div>
+                            </div>
+                        </div>
+
+                        <div class="flex flex-col cursor-zoom-in group" onclick="openModal(this.querySelector('img'), 'Deuteranopia', 'filter-deuteranopia')">
+                            <div class="bg-white dark:bg-slate-900 rounded-xl overflow-hidden shadow-sm border border-gray-200 dark:border-slate-700 flex-grow transition-transform group-hover:scale-[1.02]">
+                                <img id="imgDeuteranopia" src="" alt="Simulación Deuteranopia" class="w-full h-48 object-cover filter-deuteranopia">
+                                <div class="p-4">
+                                    <h4 class="font-bold text-green-600 dark:text-green-400 mb-1">Deuteranopia</h4>
+                                    <p class="text-xs text-slate-500 dark:text-gray-400">Sin receptores verdes. Colores lavados.</p>
+                                </div>
+                            </div>
+                        </div>
+
+                        <div class="flex flex-col cursor-zoom-in group" onclick="openModal(this.querySelector('img'), 'Tritanopia', 'filter-tritanopia')">
+                            <div class="bg-white dark:bg-slate-900 rounded-xl overflow-hidden shadow-sm border border-gray-200 dark:border-slate-700 flex-grow transition-transform group-hover:scale-[1.02]">
+                                <img id="imgTritanopia" src="" alt="Simulación Tritanopia" class="w-full h-48 object-cover filter-tritanopia">
+                                <div class="p-4">
+                                    <h4 class="font-bold text-blue-600 dark:text-blue-400 mb-1">Tritanopia</h4>
+                                    <p class="text-xs text-slate-500 dark:text-gray-400">Sin receptores azules. Tonos rosados/verdosos.</p>
+                                </div>
+                            </div>
+                        </div>
+
+                        <div class="flex flex-col cursor-zoom-in group" onclick="openModal(this.querySelector('img'), 'Acromatopsia', 'filter-achromatopsia')">
+                            <div class="bg-white dark:bg-slate-900 rounded-xl overflow-hidden shadow-sm border border-gray-200 dark:border-slate-700 flex-grow transition-transform group-hover:scale-[1.02]">
+                                <img id="imgAchromatopsia" src="" alt="Simulación Acromatopsia" class="w-full h-48 object-cover filter-achromatopsia">
+                                <div class="p-4">
+                                    <h4 class="font-bold text-gray-600 dark:text-gray-400 mb-1">Acromatopsia</h4>
+                                    <p class="text-xs text-slate-500 dark:text-gray-400">Visión en escala de grises total.</p>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </section>
+        <footer class="text-center text-xs text-slate-400 dark:text-slate-600 border-t border-gray-200 dark:border-gray-800 pt-6 mt-8">
+            <p>Creado por Clea - Sara Ignacio</p>
+            <p class="mt-2 mb-6">&copy; 2026 Oficina de Software Libre de la UCM</p>
+        </footer>
+    </main>
+
+    <div id="imageModal" class="fixed inset-0 z-50 hidden flex items-center justify-center bg-black/90 backdrop-blur-sm" onclick="closeModal()">
+        <button class="absolute top-4 right-4 p-2 bg-white/10 hover:bg-white/20 rounded-full text-white transition-colors z-50">
+            <i class="ph-bold ph-x text-2xl"></i>
+        </button>
+        <div class="relative w-full h-full flex flex-col items-center justify-center p-4">
+            <img id="modalImage" src="" class="max-w-full max-h-[85vh] object-contain rounded-lg shadow-2xl" onclick="event.stopPropagation()">
+            <h3 id="modalTitle" class="mt-4 text-xl font-bold text-white font-serif"></h3>
+        </div>
+    </div>
+
+    <script>
+        function setTheme(themeName) {
+            const html = document.documentElement;
+            const body = document.body;
+            
+            html.classList.remove('dark', 'theme-eclipse');
+            body.className = "transition-colors duration-300 min-h-screen flex flex-col";
+            
+            if (themeName === 'dark') {
+                html.classList.add('dark');
+                body.classList.add('bg-dark-bg', 'text-dark-text');
+            } else if (themeName === 'eclipse') {
+                html.classList.add('theme-eclipse'); 
+                body.classList.add('bg-eclipse-bg', 'text-eclipse-text');
+            } else {
+                body.classList.add('bg-pastel-bg', 'text-pastel-text');
+                html.classList.add('light'); 
+            }
+        }
+        
+        function switchTab(tabId) {
+            document.querySelectorAll('.tab-content').forEach(el => el.classList.add('hidden'));
+            document.getElementById(tabId).classList.remove('hidden');
+            
+            document.querySelectorAll('.nav-btn').forEach(btn => {
+                btn.classList.remove('bg-indigo-600', 'text-white', 'shadow-md', 'dark:bg-sky-600');
+                btn.classList.add('text-slate-600', 'hover:bg-gray-200', 'dark:text-gray-300');
+            });
+            
+            const activeBtn = document.querySelector(`button[onclick="switchTab('${tabId}')"]`);
+            if (activeBtn) {
+                activeBtn.classList.remove('text-slate-600', 'hover:bg-gray-200', 'dark:text-gray-300');
+                activeBtn.classList.add('bg-indigo-600', 'text-white', 'shadow-md', 'dark:bg-sky-600');
+            }
+        }
+
+        const dropZone = document.getElementById('drop-zone');
+        const fileInput = document.getElementById('fileInput');
+        const fileError = document.getElementById('fileError');
+        const resultsContainer = document.getElementById('resultsContainer');
+        const originalPreview = document.getElementById('originalPreview');
+        const simImages = [
+            document.getElementById('imgProtanopia'),
+            document.getElementById('imgDeuteranopia'),
+            document.getElementById('imgTritanopia'),
+            document.getElementById('imgAchromatopsia')
+        ];
+        const modal = document.getElementById('imageModal');
+        const modalImage = document.getElementById('modalImage');
+        const modalTitle = document.getElementById('modalTitle');
+
+        function handleFile(file) {
+            fileError.classList.add('hidden');
+            
+            if (!file) return;
+            if (!file.type.startsWith('image/')) {
+                fileError.textContent = 'Por favor, sube un archivo de imagen válido (JPG, PNG).';
+                fileError.classList.remove('hidden');
+                return;
+            }
+
+            const reader = new FileReader();
+            reader.onload = (e) => {
+                const src = e.target.result;
+                displayImages(src);
+            };
+            reader.readAsDataURL(file);
+        }
+
+        function loadDemoImage(url) {
+            displayImages(url);
+        }
+
+        function displayImages(src) {
+            originalPreview.src = src;
+            simImages.forEach(img => img.src = src);
+            resultsContainer.classList.remove('hidden');
+            
+            setTimeout(() => {
+                resultsContainer.scrollIntoView({ behavior: 'smooth', block: 'start' });
+            }, 100);
+        }
+
+        function openModal(imgElement, title, filterClass) {
+            modalImage.src = imgElement.src;
+            modalImage.className = 'max-w-full max-h-[85vh] object-contain rounded-lg shadow-2xl ' + (filterClass || '');
+            modalTitle.textContent = title;
+            modal.classList.remove('hidden');
+            document.body.classList.add('modal-open');
+        }
+
+        function closeModal() {
+            modal.classList.add('hidden');
+            document.body.classList.remove('modal-open');
+            modalImage.src = '';
+            modalImage.className = ''; 
+        }
+
+        document.addEventListener('keydown', (e) => {
+            if (e.key === 'Escape' && !modal.classList.contains('hidden')) {
+                closeModal();
+            }
+        });
+
+        fileInput.addEventListener('change', (e) => {
+            if (e.target.files.length > 0) handleFile(e.target.files[0]);
+        });
+
+        dropZone.addEventListener('dragover', (e) => {
+            e.preventDefault();
+            dropZone.classList.add('dragover');
+        });
+
+        dropZone.addEventListener('dragleave', (e) => {
+            e.preventDefault();
+            dropZone.classList.remove('dragover');
+        });
+
+        dropZone.addEventListener('drop', (e) => {
+            e.preventDefault();
+            dropZone.classList.remove('dragover');
+            if (e.dataTransfer.files.length > 0) {
+                handleFile(e.dataTransfer.files[0]);
+                fileInput.value = ""; 
+            }
+        });
+
+        setTheme('light');
+        switchTab('intro');
+    </script>
+</body>
+</html>

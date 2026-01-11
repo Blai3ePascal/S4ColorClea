@@ -1,0 +1,443 @@
+<!DOCTYPE html>
+<html lang="es" class="light">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Sesión 4 - Extractor de Colores</title>
+    
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600&family=Merriweather:ital,wght@0,300;0,700;1,300&display=swap" rel="stylesheet">
+    
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script src="https://unpkg.com/@phosphor-icons/web"></script>
+
+    <script>
+        tailwind.config = {
+            darkMode: 'class',
+            theme: {
+                extend: {
+                    fontFamily: {
+                        sans: ['Inter', 'sans-serif'],
+                        serif: ['Merriweather', 'serif'],
+                    },
+                    colors: {
+                        pastel: {
+                            bg: '#fffbf0', 
+                            card: '#ffffff',
+                            primary: '#4f46e5',
+                            secondary: '#db2777', 
+                            text: '#1e293b', 
+                            accent: '#fef3c7' 
+                        },
+                        dark: {
+                            bg: '#0f172a',
+                            card: '#1e293b', 
+                            primary: '#38bdf8',
+                            secondary: '#818cf8', 
+                            text: '#f1f5f9'
+                        },
+                        eclipse: {
+                            bg: '#e5e5e5',
+                            card: '#ffffff',
+                            primary: '#171717', 
+                            secondary: '#525252', 
+                            text: '#000000'
+                        }
+                    }
+                }
+            }
+        }
+    </script>
+
+    <style>
+        body, div, p, h1, h2, h3, button, input, section, select, textarea, span, figure, figcaption {
+            transition: background-color 0.3s ease, color 0.3s ease, border-color 0.3s ease, box-shadow 0.3s ease;
+        }
+
+        .theme-eclipse { filter: grayscale(100%); }
+        
+        .no-scrollbar::-webkit-scrollbar { display: none; }
+        .no-scrollbar { -ms-overflow-style: none; scrollbar-width: none; }
+        
+        .light .card-shadow {
+            box-shadow: 0 4px 6px -1px rgba(0, 0, 0, 0.05), 0 2px 4px -1px rgba(0, 0, 0, 0.03);
+            border: 1px solid rgba(0,0,0,0.05);
+        }
+
+        #drop-zone.dragover {
+            border-color: #4f46e5;
+            background-color: rgba(79, 70, 229, 0.05);
+            transform: scale(1.01);
+        }
+
+        .color-swatch {
+            transition: transform 0.2s ease;
+            cursor: pointer;
+        }
+        .color-swatch:hover {
+            transform: translateY(-4px);
+            z-index: 10;
+        }
+    </style>
+</head>
+<body class="bg-pastel-bg text-pastel-text transition-colors duration-300 min-h-screen flex flex-col">
+
+    <header class="sticky top-0 z-50 backdrop-blur-md bg-white/80 dark:bg-slate-900/90 border-b border-gray-200 dark:border-gray-700 shadow-sm transition-all">
+        <div class="container mx-auto px-4 py-3 flex justify-between items-center gap-4">
+            <div class="flex items-center gap-3 flex-1 min-w-0">
+                <div class="bg-indigo-100 dark:bg-slate-700 p-2 rounded-lg flex-shrink-0">
+                    <i class="ph-fill ph-eyedropper text-2xl text-indigo-600 dark:text-sky-400"></i>
+                </div>
+                <div class="flex flex-col min-w-0">
+                    <h1 class="font-serif font-bold text-sm md:text-lg leading-tight truncate md:text-wrap md:leading-snug text-slate-800 dark:text-white">
+                        Sesión 4 - Extractor de Colores
+                    </h1>
+                    <p class="text-[10px] md:text-xs text-slate-500 dark:text-gray-400 font-medium truncate md:text-wrap leading-tight">
+                        Análisis cromático y accesibilidad
+                    </p>
+                </div>
+            </div>
+
+            <div class="flex bg-gray-100 dark:bg-slate-800 rounded-full p-1 shadow-inner flex-shrink-0">
+                <button onclick="setTheme('light')" class="p-2 rounded-full hover:bg-white dark:hover:bg-slate-700 transition-all text-amber-600" title="Modo Día (Claro)">
+                    <i class="ph-fill ph-sun"></i>
+                </button>
+                <button onclick="setTheme('dark')" class="p-2 rounded-full hover:bg-white dark:hover:bg-slate-700 transition-all text-slate-400 dark:text-sky-300" title="Modo Noche">
+                    <i class="ph-fill ph-moon-stars"></i>
+                </button>
+                <button onclick="setTheme('eclipse')" class="p-2 rounded-full hover:bg-white dark:hover:bg-slate-700 transition-all text-gray-600" title="Modo Eclipse (Alto Contraste)">
+                    <i class="ph-fill ph-circle-half"></i>
+                </button>
+            </div>
+        </div>
+    </header>
+
+    <main class="container mx-auto px-4 py-8 flex-grow max-w-6xl">
+        
+        <section class="bg-white dark:bg-slate-800 rounded-2xl p-6 md:p-8 card-shadow border border-transparent dark:border-slate-700 mb-8">
+            <h2 class="font-serif text-2xl text-slate-800 dark:text-sky-400 mb-2">Extractor de Paleta</h2>
+            <p class="text-slate-500 dark:text-gray-400 mb-6">Sube una imagen para analizar su composición cromática y obtener los códigos de color.</p>
+
+            <div id="drop-zone" class="relative border-2 border-dashed border-gray-300 dark:border-slate-600 rounded-xl p-10 text-center transition-all hover:border-indigo-500 hover:bg-gray-50 dark:hover:bg-slate-900 cursor-pointer group mb-8">
+                <input type="file" id="imageUpload" accept="image/*" class="absolute inset-0 w-full h-full opacity-0 cursor-pointer z-10">
+                <div class="flex flex-col items-center justify-center space-y-4 pointer-events-none">
+                    <div class="p-4 bg-indigo-50 dark:bg-slate-700 rounded-full group-hover:scale-110 transition-transform">
+                        <i class="ph-bold ph-upload-simple text-3xl text-indigo-600 dark:text-sky-400"></i>
+                    </div>
+                    <div>
+                        <p class="text-lg font-bold text-slate-700 dark:text-white">Arrastra una imagen o haz clic para subir</p>
+                        <p id="fileName" class="text-sm text-slate-500 dark:text-gray-400">JPG, PNG, GIF</p>
+                    </div>
+                </div>
+            </div>
+
+            <div class="mb-8">
+                <h3 class="text-sm font-bold uppercase tracking-wider text-slate-400 mb-3">O prueba con estas imágenes</h3>
+                <div class="flex gap-4 overflow-x-auto pb-2 no-scrollbar">
+                    <button onclick="loadDemoImage('https://images.unsplash.com/photo-1550684848-fac1c5b4e853?w=600&q=80')" class="flex-shrink-0 relative group rounded-lg overflow-hidden w-32 h-20 border border-gray-200 dark:border-slate-600">
+                        <img src="https://images.unsplash.com/photo-1550684848-fac1c5b4e853?w=600&q=80" class="w-full h-full object-cover transition-transform group-hover:scale-110" alt="Vibrante">
+                        <div class="absolute inset-0 bg-black/30 flex items-center justify-center opacity-0 group-hover:opacity-100 transition-opacity">
+                            <span class="text-white text-xs font-bold">Vibrante</span>
+                        </div>
+                    </button>
+                    <button onclick="loadDemoImage('https://images.unsplash.com/photo-1469334031218-e382a71b716b?w=600&q=80')" class="flex-shrink-0 relative group rounded-lg overflow-hidden w-32 h-20 border border-gray-200 dark:border-slate-600">
+                        <img src="https://images.unsplash.com/photo-1469334031218-e382a71b716b?w=600&q=80" class="w-full h-full object-cover transition-transform group-hover:scale-110" alt="Pastel">
+                        <div class="absolute inset-0 bg-black/30 flex items-center justify-center opacity-0 group-hover:opacity-100 transition-opacity">
+                            <span class="text-white text-xs font-bold">Pastel</span>
+                        </div>
+                    </button>
+                    <button onclick="loadDemoImage('https://images.unsplash.com/photo-1550989460-0adf9ea622e2?w=600&q=80')" class="flex-shrink-0 relative group rounded-lg overflow-hidden w-32 h-20 border border-gray-200 dark:border-slate-600 bg-white">
+                        <img src="https://images.unsplash.com/photo-1550989460-0adf9ea622e2?w=600&q=80" class="w-full h-full object-cover transition-transform group-hover:scale-110" alt="Oscuro">
+                        <div class="absolute inset-0 bg-black/30 flex items-center justify-center opacity-0 group-hover:opacity-100 transition-opacity">
+                            <span class="text-white text-xs font-bold">Oscuro</span>
+                        </div>
+                    </button>
+                </div>
+            </div>
+
+            <div id="loadingIndicator" class="hidden text-center py-8">
+                <div class="inline-block animate-spin rounded-full h-10 w-10 border-4 border-indigo-500 border-t-transparent"></div>
+                <p class="mt-4 text-slate-500 font-medium">Analizando píxeles...</p>
+            </div>
+
+            <div id="resultsArea" class="hidden animate-fade-in">
+                <div class="grid lg:grid-cols-2 gap-10">
+                    
+                    <div class="bg-gray-50 dark:bg-slate-900 rounded-xl p-4 border border-gray-200 dark:border-slate-700 flex items-center justify-center">
+                        <img id="imagePreview" src="" alt="Imagen analizada" class="max-h-[400px] w-auto h-auto rounded-lg shadow-sm object-contain">
+                    </div>
+
+                    <div class="flex flex-col h-full">
+                        <div class="flex justify-between items-center mb-4">
+                            <h3 class="font-bold text-slate-700 dark:text-white flex items-center gap-2">
+                                <i class="ph-fill ph-palette text-indigo-500"></i> Paleta Extraída
+                            </h3>
+                            <span class="text-xs text-slate-400 bg-gray-100 dark:bg-slate-800 px-2 py-1 rounded">Click para copiar HEX</span>
+                        </div>
+
+                        <div id="colorPalette" class="grid grid-cols-2 sm:grid-cols-3 gap-4 mb-6">
+                        </div>
+
+                        <div class="mt-auto bg-gray-50 dark:bg-slate-900 p-4 rounded-xl border border-gray-200 dark:border-slate-700">
+                            <h4 class="text-xs font-bold uppercase text-slate-400 mb-3">Herramientas de Exportación</h4>
+                            <div class="grid grid-cols-2 gap-3">
+                                <button id="copyCssButton" class="flex items-center justify-center gap-2 py-2 px-4 bg-indigo-600 hover:bg-indigo-700 text-white text-sm font-bold rounded-lg transition shadow-sm">
+                                    <i class="ph-bold ph-code"></i> Copiar CSS
+                                </button>
+                                <button id="exportCssButton" class="flex items-center justify-center gap-2 py-2 px-4 border border-gray-300 dark:border-slate-600 hover:bg-gray-100 dark:hover:bg-slate-800 text-slate-700 dark:text-white text-sm font-bold rounded-lg transition">
+                                    <i class="ph-bold ph-download-simple"></i> Descargar .css
+                                </button>
+                            </div>
+                            <div class="mt-3">
+                                <button id="copyLatexButton" class="w-full flex items-center justify-center gap-2 py-2 px-4 bg-slate-700 hover:bg-slate-800 dark:bg-slate-600 dark:hover:bg-slate-500 text-white text-sm font-bold rounded-lg transition shadow-sm">
+                                    <i class="ph-bold ph-function"></i> Copiar Código LaTeX
+                                </button>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+        </section>
+        <footer class="text-center text-xs text-slate-400 dark:text-slate-600 border-t border-gray-200 dark:border-gray-800 pt-6 mt-8">
+            <p>Creado por Clea - Sara Ignacio</p>
+            <p class="mt-2 mb-6">&copy; 2026 Oficina de Software Libre de la UCM</p>
+        </footer>
+    </main>
+
+    <div id="messageBox" class="fixed bottom-6 right-6 z-50 bg-slate-800 text-white px-6 py-3 rounded-lg shadow-xl transform translate-y-20 opacity-0 transition-all duration-300 flex items-center gap-3">
+        <i class="ph-fill ph-check-circle text-green-400 text-xl"></i>
+        <span id="messageText" class="font-medium">Mensaje</span>
+    </div>
+
+    <footer class="text-center text-xs text-slate-400 dark:text-slate-600 border-t border-gray-200 dark:border-gray-800 pt-6 pb-8 mt-auto">
+        <p>&copy; 2025 Oficina de Software Libre de la UCM</p>
+    </footer>
+
+    <script>
+        function setTheme(themeName) {
+            const html = document.documentElement;
+            const body = document.body;
+            
+            html.classList.remove('dark', 'theme-eclipse');
+            body.className = "transition-colors duration-300 min-h-screen flex flex-col";
+            
+            if (themeName === 'dark') {
+                html.classList.add('dark');
+                body.classList.add('bg-dark-bg', 'text-dark-text');
+            } else if (themeName === 'eclipse') {
+                html.classList.add('theme-eclipse'); 
+                body.classList.add('bg-eclipse-bg', 'text-eclipse-text');
+            } else {
+                body.classList.add('bg-pastel-bg', 'text-pastel-text');
+                html.classList.add('light'); 
+            }
+        }
+        setTheme('light');
+
+        const imageUpload = document.getElementById('imageUpload');
+        const imagePreview = document.getElementById('imagePreview');
+        const colorPaletteDiv = document.getElementById('colorPalette');
+        const exportCssButton = document.getElementById('exportCssButton');
+        const copyCssButton = document.getElementById('copyCssButton');
+        const copyLatexButton = document.getElementById('copyLatexButton');
+        const resultsArea = document.getElementById('resultsArea');
+        const loadingIndicator = document.getElementById('loadingIndicator');
+        const fileNameDisplay = document.getElementById('fileName');
+        const messageBox = document.getElementById('messageBox');
+        const messageText = document.getElementById('messageText');
+        const dropZone = document.getElementById('drop-zone');
+
+        let extractedColors = [];
+        const MAX_COLORS = 6;
+
+        function handleImage(file) {
+            if (!file) return;
+            
+            fileNameDisplay.textContent = `Archivo: ${file.name}`;
+            loadingIndicator.classList.remove('hidden');
+            resultsArea.classList.add('hidden');
+            colorPaletteDiv.innerHTML = ''; 
+
+            const reader = new FileReader();
+            reader.onload = function(e) {
+                const img = new Image();
+                img.crossOrigin = "Anonymous";
+                img.onload = function() {
+                    imagePreview.src = img.src;
+                    extractColors(img);
+                }
+                img.onerror = () => {
+                    loadingIndicator.classList.add('hidden');
+                    fileNameDisplay.textContent = "Error al cargar la imagen.";
+                }
+                img.src = e.target.result;
+            }
+            reader.readAsDataURL(file);
+        }
+
+        imageUpload.addEventListener('change', (e) => handleImage(e.target.files[0]));
+
+        dropZone.addEventListener('dragover', (e) => { e.preventDefault(); dropZone.classList.add('dragover'); });
+        dropZone.addEventListener('dragleave', (e) => { e.preventDefault(); dropZone.classList.remove('dragover'); });
+        dropZone.addEventListener('drop', (e) => {
+            e.preventDefault();
+            dropZone.classList.remove('dragover');
+            if (e.dataTransfer.files.length) handleImage(e.dataTransfer.files[0]);
+        });
+
+        function loadDemoImage(url) {
+            loadingIndicator.classList.remove('hidden');
+            resultsArea.classList.add('hidden');
+            fileNameDisplay.textContent = 'Imagen de prueba';
+            
+            const img = new Image();
+            img.crossOrigin = "Anonymous";
+            img.onload = function() {
+                imagePreview.src = url;
+                extractColors(img);
+            }
+            img.onerror = () => {
+                loadingIndicator.classList.add('hidden');
+                fileNameDisplay.textContent = "Error al cargar imagen demo.";
+            }
+            img.src = url;
+        }
+
+        function extractColors(imgElement) {
+            try {
+                const canvas = document.createElement('canvas');
+                const ctx = canvas.getContext('2d');
+                
+                const MAX_DIM = 200;
+                let width = imgElement.naturalWidth;
+                let height = imgElement.naturalHeight;
+
+                if (width > height) {
+                    if (width > MAX_DIM) { height = Math.round(height * MAX_DIM / width); width = MAX_DIM; }
+                } else {
+                    if (height > MAX_DIM) { width = Math.round(width * MAX_DIM / height); height = MAX_DIM; }
+                }
+                canvas.width = width;
+                canvas.height = height;
+                ctx.drawImage(imgElement, 0, 0, width, height);
+
+                const imageData = ctx.getImageData(0, 0, width, height).data;
+                const colorCounts = {};
+                const step = 4 * 10; 
+
+                for (let i = 0; i < imageData.length; i += step) {
+                    const r = imageData[i];
+                    const g = imageData[i+1];
+                    const b = imageData[i+2];
+                    const a = imageData[i+3];
+
+                    if (a < 128) continue; 
+
+                    const rBin = Math.floor(r / 20) * 20;
+                    const gBin = Math.floor(g / 20) * 20;
+                    const bBin = Math.floor(b / 20) * 20;
+                    const colorKey = `${rBin},${gBin},${bBin}`;
+                    
+                    colorCounts[colorKey] = (colorCounts[colorKey] || 0) + 1;
+                }
+                
+                const sortedColors = Object.entries(colorCounts)
+                    .sort(([,countA], [,countB]) => countB - countA)
+                    .slice(0, MAX_COLORS)
+                    .map(([key, ]) => {
+                        const [r,g,b] = key.split(',').map(Number);
+                        return { r, g, b };
+                    });
+
+                extractedColors = sortedColors;
+                displayColors(extractedColors);
+                loadingIndicator.classList.add('hidden');
+                resultsArea.classList.remove('hidden');
+                
+            } catch (error) {
+                console.error("Error:", error);
+                loadingIndicator.classList.add('hidden');
+            }
+        }
+
+        function displayColors(colors) {
+            colorPaletteDiv.innerHTML = ''; 
+            colors.forEach((color) => {
+                const { r, g, b } = color;
+                const hex = rgbToHex(r, g, b);
+                
+                const swatch = document.createElement('div');
+                swatch.className = 'color-swatch flex flex-col rounded-lg overflow-hidden shadow-sm border border-gray-100 dark:border-slate-700 bg-white dark:bg-slate-800';
+                swatch.onclick = () => {
+                    navigator.clipboard.writeText(hex);
+                    showToast(`Copiado: ${hex}`);
+                };
+
+                swatch.innerHTML = `
+                    <div class="h-16 w-full" style="background-color: ${hex};"></div>
+                    <div class="p-3 text-center">
+                        <p class="font-mono font-bold text-slate-700 dark:text-white text-sm">${hex}</p>
+                        <p class="text-xs text-slate-400 mt-1">RGB(${r}, ${g}, ${b})</p>
+                    </div>
+                `;
+                colorPaletteDiv.appendChild(swatch);
+            });
+        }
+
+        function rgbToHex(r, g, b) {
+            return "#" + ((1 << 24) + (r << 16) + (g << 8) + b).toString(16).slice(1).toUpperCase();
+        }
+
+        function showToast(msg) {
+            messageText.textContent = msg;
+            messageBox.classList.remove('translate-y-20', 'opacity-0');
+            setTimeout(() => {
+                messageBox.classList.add('translate-y-20', 'opacity-0');
+            }, 2500);
+        }
+
+        function generateCssContent(colors) {
+            let cssContent = ":root {\n";
+            colors.forEach((color, index) => {
+                cssContent += `  --color-${index + 1}: ${rgbToHex(color.r, color.g, color.b)};\n`;
+            });
+            cssContent += "}\n";
+            return cssContent;
+        }
+
+        function generateLatexContent(colors) {
+            let latexContent = "% Paleta extraída (xcolor)\n";
+            colors.forEach((color, index) => {
+                latexContent += `\\definecolor{color${index + 1}}{RGB}{${color.r},${color.g},${color.b}}\n`;
+            });
+            return latexContent;
+        }
+
+        copyCssButton.addEventListener('click', () => {
+            if (!extractedColors.length) return;
+            navigator.clipboard.writeText(generateCssContent(extractedColors));
+            showToast('CSS copiado al portapapeles');
+        });
+
+        exportCssButton.addEventListener('click', () => {
+            if (!extractedColors.length) return;
+            const blob = new Blob([generateCssContent(extractedColors)], { type: 'text/css' });
+            const url = URL.createObjectURL(blob);
+            const a = document.createElement('a');
+            a.href = url;
+            a.download = 'paleta.css';
+            document.body.appendChild(a);
+            a.click();
+            document.body.removeChild(a);
+        });
+
+        copyLatexButton.addEventListener('click', () => {
+            if (!extractedColors.length) return;
+            navigator.clipboard.writeText(generateLatexContent(extractedColors));
+            showToast('LaTeX copiado al portapapeles');
+        });
+    </script>
+</body>
+</html>
